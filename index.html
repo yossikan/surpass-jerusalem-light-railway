@@ -74,7 +74,7 @@
             // Station maps (?station=): metres shown around the station.
             stationRadius: 500,
             // In small frames (phones) at least this zoom, a little closer than
-            // the radius: the bus stops start at 1:10,000 (zoom 14.62).
+            // the radius: the line badges on the stations start at zoom 14.62.
             stationMinZoom: 14.65,
             // Called with the style file as loaded. Every export gives its files
             // the same "?v=", so after a new export a browser could mix the new
@@ -111,6 +111,25 @@
                 };
                 style.layers = style.layers.filter(function (l) { return !isTopIcon(l); })
                     .concat(style.layers.filter(isTopIcon));
+                style.layers.forEach(function (l) {
+                    var layout = l.layout || {};
+                    if (!layout['text-field']) return;
+                    // The numbers in coloured boxes are pictures within the text:
+                    // MapLibre smooths them only where the text size follows the
+                    // zoom (here to the same size), else they look jagged on
+                    // screens scaled to 125% or 150%.
+                    var size = layout['text-size'];
+                    if (typeof size === 'number') {
+                        layout['text-size'] = ['interpolate', ['linear'], ['zoom'], 0, size, 24, size];
+                    }
+                    // Labels QGIS placed (with a pointer) give way to the station
+                    // labels, which MapLibre places.
+                    if (layout['text-allow-overlap'] && number(l) !== top) {
+                        delete layout['text-allow-overlap'];
+                        delete layout['icon-allow-overlap'];
+                        layout['text-overlap'] = layout['icon-overlap'] = 'cooperative';
+                    }
+                });
             },
         };
 
