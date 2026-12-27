@@ -73,6 +73,24 @@
             liveRefresh: 30,
             // Station maps (?station=): metres shown around the station.
             stationRadius: 500,
+            // In small frames (phones) at least this zoom, a little closer than
+            // the radius: the bus stops start at 1:10,000 (zoom 14.62).
+            stationMinZoom: 14.65,
+            // Called with the exported style before the map draws it. The export
+            // keeps a layer's own labels from avoiding its icons (invisible
+            // "_obstacle" copies of them, below the labels), so one station's
+            // label could cover the next station's icon. The copies of the
+            // project's top layer (the train stations) go above its labels here:
+            // MapLibre places the top layers first.
+            onStyle: function (style) {
+                var number = function (l) { return (/^l(\d+)t/.exec(l.id) || [])[1]; };
+                var top = number(style.layers[style.layers.length - 1]);
+                var isTopIcon = function (l) {
+                    return !!(l.metadata && l.metadata['q2vt:obstacle']) && number(l) === top;
+                };
+                style.layers = style.layers.filter(function (l) { return !isTopIcon(l); })
+                    .concat(style.layers.filter(isTopIcon));
+            },
         };
 
         // The map library: ?viewer=ml|ol (set by the viewer switch), else the
@@ -165,24 +183,57 @@
             // Some names are used twice: the station in service first.
             var row = rows.find(function (i) { return value(layer.rows[i], 'station_status') === 'EXISTING'; });
             if (row === undefined) row = rows[0];
-            return row === undefined ? null : layer.boxes.slice(4 * row, 4 * row + 2);
+            return row === undefined ? null
+                : { center: layer.boxes.slice(4 * row, 4 * row + 2), id: value(layer.rows[row], 'station_id') };
         }
         // The zoom at which the radius fits the frame's shorter side.
         function zoom(lat) {
             var side = Math.min(window.innerWidth, window.innerHeight);
             var world = 40075016.686 * Math.cos(lat * Math.PI / 180);
-            return Math.log2(side * world / (512 * 2 * config.stationRadius));
+            return Math.max(config.stationMinZoom, Math.log2(side * world / (512 * 2 * config.stationRadius)));
         }
         fetch(config.searchUrl).then(function (r) {
             if (!r.ok) throw new Error('Cannot load ' + config.searchUrl + ' (' + r.status + ')');
             return r.json();
         }).then(function (index) {
-            var center = find(index);
-            if (!center) throw new Error('Station not found: ' + station);
+            var found = find(index);
+            if (!found) throw new Error('Station not found: ' + station);
+            var center = found.center;
+            // This station's own label always shows: placed after the other
+            // stations' icons, before its own icon and all the other labels.
+            var onStyle = config.onStyle;
+            config.onStyle = function (style) {
+                onStyle(style);
+                var isOwn = ['==', ['get', 'station_id'], found.id];
+                var number = function (l) { return (/^l(\d+)t/.exec(l.id) || [])[1]; };
+                var top = number(style.layers[style.layers.length - 1]);
+                var part = function (l, suffix, rule) {
+                    return Object.assign({}, l, { id: l.id + suffix, filter: l.filter ? ['all', l.filter, rule] : rule });
+                };
+                var own = [], ownIcon = [], icons = [], rest = [];
+                style.layers.forEach(function (l) {
+                    if (number(l) === top && l.metadata && l.metadata['q2vt:obstacle']) {
+                        icons.push(part(l, '', ['!', isOwn]));
+                        ownIcon.push(part(l, '_own', isOwn));
+                    } else if (number(l) === top && l.layout && l.layout['text-field']) {
+                        rest.push(part(l, '', ['!', isOwn]));
+                        own.push(part(l, '_own', isOwn));
+                    } else rest.push(l);
+                });
+                // The last is placed first.
+                style.layers = rest.concat(ownIcon, own, icons);
+            };
             config.center = center;
             config.startZoom = zoom(center[1]);
             config.onMap = function (map) {
                 map.on('resize', function () { map.jumpTo({ center: center, zoom: zoom(center[1]) }); });
+                // Small frames: the credits start closed, behind their (i) button.
+                map.once('load', function () {
+                    var credits = document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact');
+                    if (!credits) return;
+                    credits.classList.remove('maplibregl-compact-show');
+                    credits.removeAttribute('open');
+                });
             };
             start();
         }).catch(function (e) {

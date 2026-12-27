@@ -4531,7 +4531,7 @@
       "filter": [
         "all",
         ["any",["match",["get","subclass"],["mall","marketplace","dormitory","government","diplomatic"],true,false],["match",["get","class"],["restaurant","fast_food","cafe","bar","beer","bakery","butcher","ice_cream","grocery","alcohol_shop","clothing_store","shop","hairdresser","laundry","pharmacy","doctors","dentist","veterinary","bank","atm","fuel","car","bicycle","music","lodging","office"],false,true]],
-        ["match",["get","subclass"],["bus_stop","tram_stop"],false,true],
+        ["match",["get","subclass"],["bus_stop","bus_station","tram_stop"],false,true],
         [
         "all",
         [
@@ -5675,7 +5675,7 @@
       "filter": [
         "all",
         ["any",["match",["get","subclass"],["mall","marketplace","dormitory","government","diplomatic"],true,false],["match",["get","class"],["restaurant","fast_food","cafe","bar","beer","bakery","butcher","ice_cream","grocery","alcohol_shop","clothing_store","shop","hairdresser","laundry","pharmacy","doctors","dentist","veterinary","bank","atm","fuel","car","bicycle","music","lodging","office"],false,true]],
-        ["match",["get","subclass"],["bus_stop","tram_stop"],false,true],
+        ["match",["get","subclass"],["bus_stop","bus_station","tram_stop"],false,true],
         [
         "all",
         [
@@ -6827,7 +6827,7 @@
       "filter": [
         "all",
         ["any",["match",["get","subclass"],["mall","marketplace","dormitory","government","diplomatic"],true,false],["match",["get","class"],["restaurant","fast_food","cafe","bar","beer","bakery","butcher","ice_cream","grocery","alcohol_shop","clothing_store","shop","hairdresser","laundry","pharmacy","doctors","dentist","veterinary","bank","atm","fuel","car","bicycle","music","lodging","office"],false,true]],
-        ["match",["get","subclass"],["bus_stop","tram_stop"],false,true],
+        ["match",["get","subclass"],["bus_stop","bus_station","tram_stop"],false,true],
         [
         "all",
         [
@@ -7979,7 +7979,7 @@
       "filter": [
         "all",
         ["any",["match",["get","subclass"],["mall","marketplace","dormitory","government","diplomatic"],true,false],["match",["get","class"],["restaurant","fast_food","cafe","bar","beer","bakery","butcher","ice_cream","grocery","alcohol_shop","clothing_store","shop","hairdresser","laundry","pharmacy","doctors","dentist","veterinary","bank","atm","fuel","car","bicycle","music","lodging","office"],false,true]],
-        ["match",["get","subclass"],["bus_stop","tram_stop"],false,true],
+        ["match",["get","subclass"],["bus_stop","bus_station","tram_stop"],false,true],
         [
         "all",
         [
@@ -9030,7 +9030,7 @@
       "filter": [
         "all",
         ["any",["match",["get","subclass"],["mall","marketplace","dormitory","government","diplomatic"],true,false],["match",["get","class"],["restaurant","fast_food","cafe","bar","beer","bakery","butcher","ice_cream","grocery","alcohol_shop","clothing_store","shop","hairdresser","laundry","pharmacy","doctors","dentist","veterinary","bank","atm","fuel","car","bicycle","music","lodging","office"],false,true]],
-        ["match",["get","subclass"],["bus_stop","tram_stop"],false,true],
+        ["match",["get","subclass"],["bus_stop","bus_station","tram_stop"],false,true],
         [
         "all",
         [
@@ -10325,7 +10325,7 @@
       "filter": [
         "all",
         ["any",["match",["get","subclass"],["mall","marketplace","dormitory","government","diplomatic"],true,false],["match",["get","class"],["restaurant","fast_food","cafe","bar","beer","bakery","butcher","ice_cream","grocery","alcohol_shop","clothing_store","shop","hairdresser","laundry","pharmacy","doctors","dentist","veterinary","bank","atm","fuel","car","bicycle","music","lodging","office"],false,true]],
-        ["match",["get","subclass"],["bus_stop","tram_stop"],false,true],
+        ["match",["get","subclass"],["bus_stop","bus_station","tram_stop"],false,true],
         [
         "all",
         [
