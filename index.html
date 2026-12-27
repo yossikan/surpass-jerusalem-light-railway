@@ -76,6 +76,27 @@
             // In small frames (phones) at least this zoom, a little closer than
             // the radius: the bus stops start at 1:10,000 (zoom 14.62).
             stationMinZoom: 14.65,
+            // Called with the style file as loaded. Every export gives its files
+            // the same "?v=", so after a new export a browser could mix the new
+            // style with old tiles it had kept (white squares instead of labels).
+            // The tiles file's real version, asked from the server, replaces it.
+            onStyleLoaded: async function (style, styleUrl) {
+                var prefix = 'pmtiles://';
+                var source = Object.values(style.sources || {}).find(function (s) {
+                    return typeof s.url === 'string' && s.url.startsWith(prefix);
+                });
+                if (!source) return;
+                try {
+                    var r = await fetch(new URL(source.url.slice(prefix.length), styleUrl), { method: 'HEAD', cache: 'no-store' });
+                    var version = [r.headers.get('etag'), r.headers.get('last-modified'), r.headers.get('content-length')].join('');
+                    version = version.replace(/[^0-9A-Za-z]/g, '');
+                    if (!r.ok || !version) return;
+                    var renew = function (url) { return url.replace(/\?v=[^&]*/, '?v=' + version); };
+                    source.url = renew(source.url);
+                    if (typeof style.sprite === 'string') style.sprite = renew(style.sprite);
+                    if (typeof style.glyphs === 'string') style.glyphs = renew(style.glyphs);
+                } catch (e) { console.warn('Tiles version not checked:', e); }
+            },
             // Called with the exported style before the map draws it. The export
             // keeps a layer's own labels from avoiding its icons (invisible
             // "_obstacle" copies of them, below the labels), so one station's
@@ -125,7 +146,7 @@
             });
             // Asked for now, together, rather than one after the other as
             // bundle.js gets to them: MapLibre's own file (which bundle.js
-            // imports) and the style. On a slow connection each wait adds up.
+            // imports). On a slow connection each wait adds up.
             var preload = function (rel, href, as) {
                 var link = document.createElement('link');
                 link.rel = rel;
@@ -134,7 +155,6 @@
                 document.head.appendChild(link);
             };
             if (viewer === 'ml') preload('modulepreload', 'ml/maplibre-gl.mjs');
-            preload('preload', config.styleUrl, 'fetch');
         })();
     </script>
 </head>
@@ -192,7 +212,7 @@
             var world = 40075016.686 * Math.cos(lat * Math.PI / 180);
             return Math.max(config.stationMinZoom, Math.log2(side * world / (512 * 2 * config.stationRadius)));
         }
-        fetch(config.searchUrl).then(function (r) {
+        fetch(config.searchUrl, { cache: 'no-cache' }).then(function (r) {
             if (!r.ok) throw new Error('Cannot load ' + config.searchUrl + ' (' + r.status + ')');
             return r.json();
         }).then(function (index) {
