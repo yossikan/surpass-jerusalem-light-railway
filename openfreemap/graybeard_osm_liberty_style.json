@@ -4087,6 +4087,46 @@
       }
     },
     {
+      "id": "station_platforms",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 14,
+      "filter": [
+        "==",
+        [
+          "get",
+          "subclass"
+        ],
+        "platform"
+      ],
+      "layout": {
+        "line-join": "round",
+        "line-cap": "round"
+      },
+      "paint": {
+        "line-color": "#3B3734",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          14,
+          1.2,
+          16,
+          2.5,
+          18,
+          5,
+          20,
+          10
+        ]
+      }
+    },
+    {
       "id": "boundary_3",
       "type": "line",
       "source": "openmaptiles",
@@ -4496,6 +4536,10 @@
       "source-layer": "poi",
       "minzoom": 16,
       "filter": [
+        "all",
+        ["any",["match",["get","subclass"],["mall","marketplace","dormitory","government","diplomatic"],true,false],["match",["get","class"],["restaurant","fast_food","cafe","bar","beer","bakery","butcher","ice_cream","grocery","alcohol_shop","clothing_store","shop","hairdresser","laundry","pharmacy","doctors","dentist","veterinary","bank","atm","fuel","car","bicycle","music","lodging","office"],false,true]],
+        ["match",["get","subclass"],["bus_stop","tram_stop"],false,true],
+        [
         "all",
         [
           "all",
@@ -5582,6 +5626,7 @@
             ]
           ]
         ]
+      ]
       ],
       "layout": {
         "icon-image": [
@@ -5671,6 +5716,10 @@
       "source-layer": "poi",
       "minzoom": 15,
       "filter": [
+        "all",
+        ["any",["match",["get","subclass"],["mall","marketplace","dormitory","government","diplomatic"],true,false],["match",["get","class"],["restaurant","fast_food","cafe","bar","beer","bakery","butcher","ice_cream","grocery","alcohol_shop","clothing_store","shop","hairdresser","laundry","pharmacy","doctors","dentist","veterinary","bank","atm","fuel","car","bicycle","music","lodging","office"],false,true]],
+        ["match",["get","subclass"],["bus_stop","tram_stop"],false,true],
+        [
         "all",
         [
           "all",
@@ -6765,6 +6814,7 @@
             ]
           ]
         ]
+      ]
       ],
       "layout": {
         "icon-image": [
@@ -6854,6 +6904,10 @@
       "source-layer": "poi",
       "minzoom": 14,
       "filter": [
+        "all",
+        ["any",["match",["get","subclass"],["mall","marketplace","dormitory","government","diplomatic"],true,false],["match",["get","class"],["restaurant","fast_food","cafe","bar","beer","bakery","butcher","ice_cream","grocery","alcohol_shop","clothing_store","shop","hairdresser","laundry","pharmacy","doctors","dentist","veterinary","bank","atm","fuel","car","bicycle","music","lodging","office"],false,true]],
+        ["match",["get","subclass"],["bus_stop","tram_stop"],false,true],
+        [
         "all",
         [
           "all",
@@ -7948,6 +8002,7 @@
             ]
           ]
         ]
+      ]
       ],
       "layout": {
         "icon-image": [
@@ -8037,6 +8092,10 @@
       "source-layer": "poi",
       "minzoom": 15,
       "filter": [
+        "all",
+        ["any",["match",["get","subclass"],["mall","marketplace","dormitory","government","diplomatic"],true,false],["match",["get","class"],["restaurant","fast_food","cafe","bar","beer","bakery","butcher","ice_cream","grocery","alcohol_shop","clothing_store","shop","hairdresser","laundry","pharmacy","doctors","dentist","veterinary","bank","atm","fuel","car","bicycle","music","lodging","office"],false,true]],
+        ["match",["get","subclass"],["bus_stop","tram_stop"],false,true],
+        [
         "all",
         [
           "match",
@@ -9006,6 +9065,7 @@
             ]
           ]
         ]
+      ]
       ],
       "layout": {
         "icon-image": [
@@ -9096,6 +9156,10 @@
       "source-layer": "poi",
       "minzoom": 13,
       "filter": [
+        "all",
+        ["any",["match",["get","subclass"],["mall","marketplace","dormitory","government","diplomatic"],true,false],["match",["get","class"],["restaurant","fast_food","cafe","bar","beer","bakery","butcher","ice_cream","grocery","alcohol_shop","clothing_store","shop","hairdresser","laundry","pharmacy","doctors","dentist","veterinary","bank","atm","fuel","car","bicycle","music","lodging","office"],false,true]],
+        ["match",["get","subclass"],["bus_stop","tram_stop"],false,true],
+        [
         "all",
         [
           "match",
@@ -10054,6 +10118,7 @@
             false
           ]
         ]
+      ]
       ],
       "layout": {
         "icon-image": [

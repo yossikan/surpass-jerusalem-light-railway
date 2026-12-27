@@ -9,6 +9,10 @@
         /* MapLibre viewer */
         .q2vt-ml .maplibregl-popup-content { padding: 8px; border-radius: 6px; }
 
+        /* Station maps (?station=): a still picture, no controls */
+        .q2vt-station .maplibregl-ctrl-top-right, .q2vt-station .q2vt-coords { display: none; }
+        .q2vt-station-missing { padding: 16px; font: 16px sans-serif; }
+
         /* OpenLayers viewer */
         .q2vt-ol #map { background: #ffffff; }
         .q2vt-ol-popup {
@@ -39,12 +43,12 @@
             // (the project's background colour), "osm", "bluemarble" or
             // "openfreemap" (local names; others in the address:
             // ?mapstyle=liberty, positron, bright, dark, fiord or 3d, and
-            // ?lang=en, ar or he). OpenFreeMap's default style is "surpassgray"
-            // (openfreemap/graybeard_osm_liberty_style.json); "surpass"
-            // is Surpass blue (openfreemap/surpass_osm_liberty_style.json).
+            // ?lang=en, ar or he). The default style is "surpass", Surpass blue
+            // (openfreemap/surpass_osm_liberty_style.json); "surpassgray" is
+            // Surpass gray (openfreemap/graybeard_osm_liberty_style.json).
             basemap: "openfreemap",
-            // The settings show only Style (Surpass gray, the default, or
-            // Surpass blue), Labels (Hebrew, the default, Arabic or English)
+            // The settings show only Style (Surpass blue, the default, or
+            // Surpass gray), Labels (Hebrew, the default, Arabic or English)
             // and the "Future lines" switch; the background is always
             // OpenFreeMap, popups and map-only are off.
             // The "Future lines" switch (off at first): rules by field. Every
@@ -67,6 +71,8 @@
             // or ?refresh=).
             // liveTiles: "",
             liveRefresh: 30,
+            // Station maps (?station=): metres shown around the station.
+            stationRadius: 500,
         };
 
         // The map library: ?viewer=ml|ol (set by the viewer switch), else the
@@ -118,10 +124,74 @@
 <div id="map"></div>
 <script>
     (function () {
-        var script = document.createElement('script');
-        script.type = 'module';
-        script.src = window.Q2VT_CONFIG.viewer + '/bundle.js';
-        document.body.appendChild(script);
+        var config = window.Q2VT_CONFIG;
+        var url = new URL(window.location.href);
+        var station = url.searchParams.get('station');
+
+        function start() {
+            var script = document.createElement('script');
+            script.type = 'module';
+            script.src = config.viewer + '/bundle.js';
+            document.body.appendChild(script);
+        }
+        if (!station) { start(); return; }
+
+        // ?station=<station_id or name_he>: a still map of the area around one
+        // station, for the station pages. The station is looked up in the
+        // export's own search index, so it follows every new export.
+        document.documentElement.classList.add('q2vt-embed', 'q2vt-station');
+        config.interactive = false;
+        // Not what this visitor last chose on the full map.
+        if (!url.searchParams.has('mapstyle')) url.searchParams.set('mapstyle', 'surpass');
+        if (!url.searchParams.has('lang')) url.searchParams.set('lang', 'he');
+        window.history.replaceState(null, '', url);
+
+        function find(index) {
+            var layer = index.layers.find(function (l) {
+                return l.fields.includes('station_id') && l.fields.includes('name_he');
+            });
+            if (!layer) return null;
+            var value = function (row, field) {
+                var i = layer.fields.indexOf(field);
+                return layer.text[i] && typeof row[i] === 'number' ? index.strings[row[i]] : row[i];
+            };
+            var matches = function (field) {
+                return layer.rows.map(function (row, i) { return i; }).filter(function (i) {
+                    return value(layer.rows[i], field) === station;
+                });
+            };
+            var byId = matches('station_id');
+            var rows = byId.length ? byId : matches('name_he');
+            // Some names are used twice: the station in service first.
+            var row = rows.find(function (i) { return value(layer.rows[i], 'station_status') === 'EXISTING'; });
+            if (row === undefined) row = rows[0];
+            return row === undefined ? null : layer.boxes.slice(4 * row, 4 * row + 2);
+        }
+        // The zoom at which the radius fits the frame's shorter side.
+        function zoom(lat) {
+            var side = Math.min(window.innerWidth, window.innerHeight);
+            var world = 40075016.686 * Math.cos(lat * Math.PI / 180);
+            return Math.log2(side * world / (512 * 2 * config.stationRadius));
+        }
+        fetch(config.searchUrl).then(function (r) {
+            if (!r.ok) throw new Error('Cannot load ' + config.searchUrl + ' (' + r.status + ')');
+            return r.json();
+        }).then(function (index) {
+            var center = find(index);
+            if (!center) throw new Error('Station not found: ' + station);
+            config.center = center;
+            config.startZoom = zoom(center[1]);
+            config.onMap = function (map) {
+                map.on('resize', function () { map.jumpTo({ center: center, zoom: zoom(center[1]) }); });
+            };
+            start();
+        }).catch(function (e) {
+            console.error(e);
+            var message = document.createElement('p');
+            message.className = 'q2vt-station-missing';
+            message.textContent = e.message;
+            document.getElementById('map').replaceChildren(message);
+        });
     })();
 </script>
 </body>
