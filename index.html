@@ -76,11 +76,47 @@
             // In small frames (phones) at least this zoom, a little closer than
             // the radius: the line badges on the stations start at zoom 14.62.
             stationMinZoom: 14.65,
+            // Jerusalem Transport's own icons for the background's transport
+            // places (openfreemap/icons/<name>.svg), used by its styles as
+            // "jt-<name>": drawn with the bus stops' thin white edge, at the
+            // screen's own resolution.
+            icons: ['israel-railways', 'parking', 'park-and-ride', 'bus-terminal', 'intercity-bus-terminal'],
+            iconImages: {},
+            loadIcons: function () {
+                var config = window.Q2VT_CONFIG, ratio = window.devicePixelRatio || 1;
+                return Promise.all(config.icons.map(async function (name) {
+                    try {
+                        var image = new Image();
+                        image.src = 'openfreemap/icons/' + name + '.svg';
+                        await image.decode();
+                        var px = function (v) { return Math.round(v * ratio); };
+                        var canvas = document.createElement('canvas');
+                        canvas.width = canvas.height = px(20);
+                        var context = canvas.getContext('2d', { willReadFrequently: true });
+                        context.fillStyle = '#ffffff';
+                        context.beginPath();
+                        context.roundRect(0, 0, px(20), px(20), px(4));
+                        context.fill();
+                        context.drawImage(image, px(1), px(1), px(20) - 2 * px(1), px(20) - 2 * px(1));
+                        config.iconImages['ofm:jt-' + name] = context.getImageData(0, 0, px(20), px(20));
+                    } catch (e) { console.warn('Icon not loaded:', name, e); }
+                }));
+            },
+            // Called with the map as it is made.
+            onMap: function (map) {
+                var images = window.Q2VT_CONFIG.iconImages;
+                map.on('style.load', function () {
+                    Object.keys(images).forEach(function (id) {
+                        if (!map.hasImage(id)) map.addImage(id, images[id], { pixelRatio: images[id].width / 20 });
+                    });
+                });
+            },
             // Called with the style file as loaded. Every export gives its files
             // the same "?v=", so after a new export a browser could mix the new
             // style with old tiles it had kept (white squares instead of labels).
             // The tiles file's real version, asked from the server, replaces it.
             onStyleLoaded: async function (style, styleUrl) {
+                await window.Q2VT_CONFIG.loadIcons();
                 var prefix = 'pmtiles://';
                 var source = Object.values(style.sources || {}).find(function (s) {
                     return typeof s.url === 'string' && s.url.startsWith(prefix);
@@ -97,23 +133,24 @@
                     if (typeof style.glyphs === 'string') style.glyphs = renew(style.glyphs);
                 } catch (e) { console.warn('Tiles version not checked:', e); }
             },
-            // The station labels list every line planned there (services_target).
-            // With "Future lines" off, only those in service are shown
-            // (services_active: the lines the map draws then). The export
+            // The station labels list every line there, now or planned. With
+            // "Future lines" off only those in service are shown (field
+            // services_active), with it on the planned network's
+            // (services_target): the lines the map draws then. The export
             // stores a label in parts: a badge is a picture (field ..._iN, with
             // the line's name in it), followed by a space.
             stationLabels: {},
-            activeLinesOnly: function (label) {
+            onlyLines: function (label, linesField) {
                 if (!Array.isArray(label) || label[0] !== 'format') return label;
                 var field = /^(q2vt_rich_\d+_)[it](\d+)$/;
                 var badge = function (prefix, n) { return ['coalesce', ['get', prefix + 'i' + n], '']; };
-                // Is part n the badge of a line not in service?
+                // Is part n the badge of a line not in that field?
                 var hidden = function (prefix, n) {
-                    var inService = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9'].map(function (line) {
+                    var listed = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9'].map(function (line) {
                         return ['all', ['in', line, badge(prefix, n)],
-                            ['in', line, ['coalesce', ['get', 'services_active'], '']]];
+                            ['in', line, ['coalesce', ['get', linesField], '']]];
                     });
-                    return ['all', ['has', prefix + 'i' + n], ['!', ['any'].concat(inService)]];
+                    return ['all', ['has', prefix + 'i' + n], ['!', ['any'].concat(listed)]];
                 };
                 return label.map(function (part) {
                     if (!Array.isArray(part)) return part;
@@ -158,7 +195,9 @@
                     if (number(l) === top) {
                         // The stations' line badges, by the "Future lines" switch.
                         var all = layout['text-field'];
-                        config.stationLabels[l.id] = { on: all, off: config.activeLinesOnly(all) };
+                        config.stationLabels[l.id] = {
+                            on: config.onlyLines(all, 'services_target'), off: config.onlyLines(all, 'services_active'),
+                        };
                         layout['text-field'] = config.stationLabels[l.id].off;
                     }
                     // The numbers in coloured boxes are pictures within the text:
@@ -326,7 +365,9 @@
             };
             config.center = center;
             config.startZoom = zoom(center[1]);
+            var onMap = config.onMap;
             config.onMap = function (map) {
+                onMap(map);
                 map.on('resize', function () { map.jumpTo({ center: center, zoom: zoom(center[1]) }); });
                 // Small frames: the credits start closed, behind their (i) button.
                 map.once('load', function () {
