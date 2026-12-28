@@ -99,18 +99,18 @@
             },
             // Called with the exported style before the map draws it. The export
             // keeps a layer's own labels from avoiding its icons (invisible
-            // "_obstacle" copies of them, below the labels), so one station's
-            // label could cover the next station's icon. The copies of the
-            // project's top layer (the train stations) go above its labels here:
-            // MapLibre places the top layers first.
+            // "_obstacle" copies of them, below the labels), so a stop's or
+            // station's label could cover the next one's icon. The copies go
+            // above their own layer's labels here: MapLibre places the top
+            // layers first. (The QGIS label distance clears the own icon.)
             onStyle: function (style) {
                 var number = function (l) { return (/^l(\d+)t/.exec(l.id) || [])[1]; };
-                var top = number(style.layers[style.layers.length - 1]);
-                var isTopIcon = function (l) {
-                    return !!(l.metadata && l.metadata['q2vt:obstacle']) && number(l) === top;
-                };
-                style.layers = style.layers.filter(function (l) { return !isTopIcon(l); })
-                    .concat(style.layers.filter(isTopIcon));
+                var isObstacle = function (l) { return !!(l.metadata && l.metadata['q2vt:obstacle']); };
+                style.layers.filter(isObstacle).forEach(function (icon) {
+                    var layers = style.layers.filter(function (l) { return l !== icon; });
+                    layers.splice(layers.map(number).lastIndexOf(number(icon)) + 1, 0, icon);
+                    style.layers = layers;
+                });
                 style.layers.forEach(function (l) {
                     var layout = l.layout || {};
                     if (!layout['text-field']) return;
@@ -121,13 +121,6 @@
                     var size = layout['text-size'];
                     if (typeof size === 'number') {
                         layout['text-size'] = ['interpolate', ['linear'], ['zoom'], 0, size, 24, size];
-                    }
-                    // Labels QGIS placed (with a pointer) give way to the station
-                    // labels, which MapLibre places.
-                    if (layout['text-allow-overlap'] && number(l) !== top) {
-                        delete layout['text-allow-overlap'];
-                        delete layout['icon-allow-overlap'];
-                        layout['text-overlap'] = layout['icon-overlap'] = 'cooperative';
                     }
                 });
             },
