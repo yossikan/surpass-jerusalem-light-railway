@@ -111,6 +111,7 @@
                     layers.splice(layers.map(number).lastIndexOf(number(icon)) + 1, 0, icon);
                     style.layers = layers;
                 });
+                var top = number(style.layers[style.layers.length - 1]);
                 style.layers.forEach(function (l) {
                     var layout = l.layout || {};
                     if (!layout['text-field']) return;
@@ -122,6 +123,28 @@
                     if (typeof size === 'number') {
                         layout['text-size'] = ['interpolate', ['linear'], ['zoom'], 0, size, 24, size];
                     }
+                    // Stop labels: the white box's corner (or side) right beside the
+                    // stop's icon, wherever there is room around it. How near
+                    // follows the label distance set in QGIS.
+                    var radial = layout['text-radial-offset'], pad = layout['icon-text-fit-padding'];
+                    if (number(l) === top || !layout['text-variable-anchor-offset'] || !pad
+                        || typeof size !== 'number' || typeof radial !== 'number') return;
+                    var gap = radial * size * Math.SQRT1_2 - pad[3] - 1;
+                    var right = gap + pad[3], left = -(gap + pad[1]), up = -(gap + pad[2]);
+                    // Below the stop the number, on top of the box, is beside the icon.
+                    var below = gap + pad[0], under = gap + 2;
+                    var offsets = {
+                        'bottom-left': [right, up], 'bottom-right': [left, up], 'bottom': [0, up],
+                        'top-left': [right, below], 'top-right': [left, below], 'top': [0, under],
+                    };
+                    var old = layout['text-variable-anchor-offset'];
+                    layout['text-variable-anchor-offset'] = old.map(function (value, i) {
+                        if (i % 2 === 0) return value;
+                        var anchor = old[i - 1], to = offsets[anchor];
+                        if (anchor === 'left') return [right / size, value[1]];
+                        if (anchor === 'right') return [left / size, value[1]];
+                        return to ? [to[0] / size, to[1] / size] : value;
+                    });
                 });
             },
         };
