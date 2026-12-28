@@ -80,34 +80,47 @@
             // places (openfreemap/icons/<name>.svg), used by its styles as
             // "jt-<name>": drawn with the bus stops' thin white edge, at the
             // screen's own resolution.
-            icons: ['israel-railways', 'parking', 'park-and-ride', 'bus-terminal', 'intercity-bus-terminal'],
+            // By name: the file and the size in pixels (the bus stops' icon is 16
+            // from zoom 16, see its size in the QGIS project).
+            icons: {
+                'israel-railways': ['israel-railways', 20],
+                'israel-railways-large': ['israel-railways', 26],
+                'intercity-bus-terminal': ['intercity-bus-terminal', 20],
+                'intercity-bus-terminal-large': ['intercity-bus-terminal', 26],
+                'bus-terminal': ['bus-terminal', 16],
+                'parking': ['parking', 16],
+                'park-and-ride': ['park-and-ride', 16],
+            },
             iconImages: {},
             loadIcons: function () {
                 var config = window.Q2VT_CONFIG, ratio = window.devicePixelRatio || 1;
-                return Promise.all(config.icons.map(async function (name) {
+                return Promise.all(Object.keys(config.icons).map(async function (name) {
+                    var file = config.icons[name][0], size = config.icons[name][1];
                     try {
                         var image = new Image();
-                        image.src = 'openfreemap/icons/' + name + '.svg';
+                        image.src = 'openfreemap/icons/' + file + '.svg';
                         await image.decode();
                         var px = function (v) { return Math.round(v * ratio); };
                         var canvas = document.createElement('canvas');
-                        canvas.width = canvas.height = px(20);
+                        canvas.width = canvas.height = px(size);
                         var context = canvas.getContext('2d', { willReadFrequently: true });
                         context.fillStyle = '#ffffff';
                         context.beginPath();
-                        context.roundRect(0, 0, px(20), px(20), px(4));
+                        context.roundRect(0, 0, px(size), px(size), px(size / 5));
                         context.fill();
-                        context.drawImage(image, px(1), px(1), px(20) - 2 * px(1), px(20) - 2 * px(1));
-                        config.iconImages['ofm:jt-' + name] = context.getImageData(0, 0, px(20), px(20));
+                        context.drawImage(image, px(1), px(1), px(size) - 2 * px(1), px(size) - 2 * px(1));
+                        config.iconImages['ofm:jt-' + name] = context.getImageData(0, 0, px(size), px(size));
                     } catch (e) { console.warn('Icon not loaded:', name, e); }
                 }));
             },
             // Called with the map as it is made.
             onMap: function (map) {
-                var images = window.Q2VT_CONFIG.iconImages;
+                var images = window.Q2VT_CONFIG.iconImages, icons = window.Q2VT_CONFIG.icons;
                 map.on('style.load', function () {
                     Object.keys(images).forEach(function (id) {
-                        if (!map.hasImage(id)) map.addImage(id, images[id], { pixelRatio: images[id].width / 20 });
+                        if (!map.hasImage(id)) map.addImage(id, images[id], {
+                            pixelRatio: images[id].width / icons[id.replace('ofm:jt-', '')][1],
+                        });
                     });
                 });
             },

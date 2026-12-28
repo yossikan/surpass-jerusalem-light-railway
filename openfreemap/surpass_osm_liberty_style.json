@@ -4528,7 +4528,7 @@
       "source": "openmaptiles",
       "source-layer": "poi",
       "minzoom": 17,
-      "filter": [
+      "filter": ["all", ["any",["<",["zoom"],16],["!",["any",["all",["==",["get","subclass"],"bus_station"],["in","מרכזית",["coalesce",["get","name:he"],["get","name"],""]]],["all",["match",["get","class"],["railway","rail"],true,false],["match",["get","subclass"],["station","halt"],true,false]]]]], [
         "all",
         ["any",["match",["get","subclass"],["mall","marketplace","dormitory","government","diplomatic"],true,false],["match",["get","class"],["restaurant","fast_food","cafe","bar","beer","bakery","butcher","ice_cream","grocery","alcohol_shop","clothing_store","shop","hairdresser","laundry","pharmacy","doctors","dentist","veterinary","bank","atm","fuel","car","bicycle","music","lodging","office"],false,true]],
         ["match",["get","subclass"],["bus_stop","tram_stop"],false,true],
@@ -5597,7 +5597,7 @@
           ]
         ]
       ]
-      ],
+      ]],
       "layout": {
         "icon-image": ["case",["==",["get","subclass"],"bus_station"],["case",["in","מרכזית",["coalesce",["get","name:he"],["get","name"],""]],"jt-intercity-bus-terminal","jt-bus-terminal"],["==",["get","class"],"parking"],["case",["in","חנה וסע",["coalesce",["get","name:he"],["get","name"],""]],"jt-park-and-ride","jt-parking"],["all",["match",["get","class"],["railway","rail"],true,false],["match",["get","subclass"],["station","halt"],true,false]],"jt-israel-railways",["match",["get","subclass"],["florist","furniture"],["get","subclass"],["get","class"]]],
         "text-anchor": "top",
@@ -5654,7 +5654,7 @@
       "source": "openmaptiles",
       "source-layer": "poi",
       "minzoom": 16,
-      "filter": [
+      "filter": ["all", ["any",["<",["zoom"],16],["!",["any",["all",["==",["get","subclass"],"bus_station"],["in","מרכזית",["coalesce",["get","name:he"],["get","name"],""]]],["all",["match",["get","class"],["railway","rail"],true,false],["match",["get","subclass"],["station","halt"],true,false]]]]], [
         "all",
         ["any",["match",["get","subclass"],["mall","marketplace","dormitory","government","diplomatic"],true,false],["match",["get","class"],["restaurant","fast_food","cafe","bar","beer","bakery","butcher","ice_cream","grocery","alcohol_shop","clothing_store","shop","hairdresser","laundry","pharmacy","doctors","dentist","veterinary","bank","atm","fuel","car","bicycle","music","lodging","office"],false,true]],
         ["match",["get","subclass"],["bus_stop","tram_stop"],false,true],
@@ -6731,7 +6731,7 @@
           ]
         ]
       ]
-      ],
+      ]],
       "layout": {
         "icon-image": ["case",["==",["get","subclass"],"bus_station"],["case",["in","מרכזית",["coalesce",["get","name:he"],["get","name"],""]],"jt-intercity-bus-terminal","jt-bus-terminal"],["==",["get","class"],"parking"],["case",["in","חנה וסע",["coalesce",["get","name:he"],["get","name"],""]],"jt-park-and-ride","jt-parking"],["all",["match",["get","class"],["railway","rail"],true,false],["match",["get","subclass"],["station","halt"],true,false]],"jt-israel-railways",["match",["get","subclass"],["florist","furniture"],["get","subclass"],["get","class"]]],
         "text-anchor": "top",
@@ -6788,7 +6788,7 @@
       "source": "openmaptiles",
       "source-layer": "poi",
       "minzoom": 15,
-      "filter": [
+      "filter": ["all", ["any",["<",["zoom"],16],["!",["any",["all",["==",["get","subclass"],"bus_station"],["in","מרכזית",["coalesce",["get","name:he"],["get","name"],""]]],["all",["match",["get","class"],["railway","rail"],true,false],["match",["get","subclass"],["station","halt"],true,false]]]]], [
         "all",
         ["any",["match",["get","subclass"],["mall","marketplace","dormitory","government","diplomatic"],true,false],["match",["get","class"],["restaurant","fast_food","cafe","bar","beer","bakery","butcher","ice_cream","grocery","alcohol_shop","clothing_store","shop","hairdresser","laundry","pharmacy","doctors","dentist","veterinary","bank","atm","fuel","car","bicycle","music","lodging","office"],false,true]],
         ["match",["get","subclass"],["bus_stop","tram_stop"],false,true],
@@ -7865,7 +7865,7 @@
           ]
         ]
       ]
-      ],
+      ]],
       "layout": {
         "icon-image": ["case",["==",["get","subclass"],"bus_station"],["case",["in","מרכזית",["coalesce",["get","name:he"],["get","name"],""]],"jt-intercity-bus-terminal","jt-bus-terminal"],["==",["get","class"],"parking"],["case",["in","חנה וסע",["coalesce",["get","name:he"],["get","name"],""]],"jt-park-and-ride","jt-parking"],["all",["match",["get","class"],["railway","rail"],true,false],["match",["get","subclass"],["station","halt"],true,false]],"jt-israel-railways",["match",["get","subclass"],["florist","furniture"],["get","subclass"],["get","class"]]],
         "text-anchor": "top",
@@ -7922,7 +7922,7 @@
       "source": "openmaptiles",
       "source-layer": "poi",
       "minzoom": 15,
-      "filter": [
+      "filter": ["all", ["any",["<",["zoom"],16],["!",["any",["all",["==",["get","subclass"],"bus_station"],["in","מרכזית",["coalesce",["get","name:he"],["get","name"],""]]],["all",["match",["get","class"],["railway","rail"],true,false],["match",["get","subclass"],["station","halt"],true,false]]]]], [
         "all",
         ["any",["match",["get","subclass"],["mall","marketplace","dormitory","government","diplomatic"],true,false],["match",["get","class"],["restaurant","fast_food","cafe","bar","beer","bakery","butcher","ice_cream","grocery","alcohol_shop","clothing_store","shop","hairdresser","laundry","pharmacy","doctors","dentist","veterinary","bank","atm","fuel","car","bicycle","music","lodging","office"],false,true]],
         ["match",["get","subclass"],["bus_stop","tram_stop"],false,true],
@@ -8897,7 +8897,7 @@
           ]
         ]
       ]
-      ],
+      ]],
       "layout": {
         "icon-image": ["case",["==",["get","subclass"],"bus_station"],["case",["in","מרכזית",["coalesce",["get","name:he"],["get","name"],""]],"jt-intercity-bus-terminal","jt-bus-terminal"],["==",["get","class"],"parking"],["case",["in","חנה וסע",["coalesce",["get","name:he"],["get","name"],""]],"jt-park-and-ride","jt-parking"],["all",["match",["get","class"],["railway","rail"],true,false],["match",["get","subclass"],["station","halt"],true,false]],"jt-israel-railways",["match",["get","subclass"],["florist","furniture"],["get","subclass"],["get","class"]]],
         "text-anchor": "top",
@@ -8955,7 +8955,7 @@
       "source": "openmaptiles",
       "source-layer": "poi",
       "minzoom": 13,
-      "filter": [
+      "filter": ["all", ["any",["<",["zoom"],16],["!",["any",["all",["==",["get","subclass"],"bus_station"],["in","מרכזית",["coalesce",["get","name:he"],["get","name"],""]]],["all",["match",["get","class"],["railway","rail"],true,false],["match",["get","subclass"],["station","halt"],true,false]]]]], [
         "all",
         ["any",["match",["get","subclass"],["mall","marketplace","dormitory","government","diplomatic"],true,false],["match",["get","class"],["restaurant","fast_food","cafe","bar","beer","bakery","butcher","ice_cream","grocery","alcohol_shop","clothing_store","shop","hairdresser","laundry","pharmacy","doctors","dentist","veterinary","bank","atm","fuel","car","bicycle","music","lodging","office"],false,true]],
         ["match",["get","subclass"],["bus_stop","tram_stop"],false,true],
@@ -9901,7 +9901,7 @@
           ]
         ]
       ]
-      ],
+      ]],
       "layout": {
         "icon-image": ["case",["==",["get","subclass"],"bus_station"],["case",["in","מרכזית",["coalesce",["get","name:he"],["get","name"],""]],"jt-intercity-bus-terminal","jt-bus-terminal"],["==",["get","class"],"parking"],["case",["in","חנה וסע",["coalesce",["get","name:he"],["get","name"],""]],"jt-park-and-ride","jt-parking"],["all",["match",["get","class"],["railway","rail"],true,false],["match",["get","subclass"],["station","halt"],true,false]],"jt-israel-railways",["match",["get","subclass"],["bus_station"],"bus",["florist","furniture"],["get","subclass"],["get","class"]]],
         "text-anchor": "top",
@@ -10228,7 +10228,7 @@
       "type": "symbol",
       "source": "openmaptiles",
       "source-layer": "poi",
-      "filter": [
+      "filter": ["all", ["any",["<",["zoom"],16],["!",["any",["all",["==",["get","subclass"],"bus_station"],["in","מרכזית",["coalesce",["get","name:he"],["get","name"],""]]],["all",["match",["get","class"],["railway","rail"],true,false],["match",["get","subclass"],["station","halt"],true,false]]]]], [
         "all",
         ["any",["match",["get","subclass"],["mall","marketplace","dormitory","government","diplomatic"],true,false],["match",["get","class"],["restaurant","fast_food","cafe","bar","beer","bakery","butcher","ice_cream","grocery","alcohol_shop","clothing_store","shop","hairdresser","laundry","pharmacy","doctors","dentist","veterinary","bank","atm","fuel","car","bicycle","music","lodging","office"],false,true]],
         ["match",["get","subclass"],["bus_stop","tram_stop"],false,true],
@@ -10257,7 +10257,7 @@
           "bus_station"
         ]
       ]
-      ],
+      ]],
       "layout": {
         "icon-image": ["case",["==",["get","subclass"],"bus_station"],["case",["in","מרכזית",["coalesce",["get","name:he"],["get","name"],""]],"jt-intercity-bus-terminal","jt-bus-terminal"],["==",["get","class"],"parking"],["case",["in","חנה וסע",["coalesce",["get","name:he"],["get","name"],""]],"jt-park-and-ride","jt-parking"],["all",["match",["get","class"],["railway","rail"],true,false],["match",["get","subclass"],["station","halt"],true,false]],"jt-israel-railways",["to-string",["get","class"]]],
         "icon-size": 1,
@@ -11621,7 +11621,9 @@
         "text-halo-color": "#fff",
         "text-halo-width": 1
       }
-    }
+    },
+    {"id":"poi_hub_bus","type":"symbol","source":"openmaptiles","source-layer":"poi","minzoom":16,"filter":["all",["==",["get","subclass"],"bus_station"],["in","מרכזית",["coalesce",["get","name:he"],["get","name"],""]]],"layout":{"icon-image":"jt-intercity-bus-terminal-large","text-field":["case",["has","name:nonlatin"],["concat",["get","name:latin"],"\n",["get","name:nonlatin"]],["coalesce",["get","name_en"],["get","name"]]],"text-font":["Noto Sans Bold"],"text-size":["interpolate",["linear"],["zoom"],16,11.5,18,13],"text-max-width":9,"text-variable-anchor":["top","bottom","left","right"],"text-radial-offset":1.25,"text-justify":"auto","text-optional":true},"paint":{"text-color":"#000000","text-halo-color":"#ffffff","text-halo-width":0.8,"text-halo-blur":0}},
+    {"id":"poi_hub_rail","type":"symbol","source":"openmaptiles","source-layer":"poi","minzoom":16,"filter":["all",["match",["get","class"],["railway","rail"],true,false],["match",["get","subclass"],["station","halt"],true,false]],"layout":{"icon-image":"jt-israel-railways-large","text-field":["case",["has","name:nonlatin"],["concat",["get","name:latin"],"\n",["get","name:nonlatin"]],["coalesce",["get","name_en"],["get","name"]]],"text-font":["Noto Sans Bold"],"text-size":["interpolate",["linear"],["zoom"],16,11.5,18,13],"text-max-width":8,"text-variable-anchor":["left","right","top","bottom"],"text-radial-offset":1.25,"text-justify":"auto","text-optional":true},"paint":{"text-color":"#000000","text-halo-color":"#ffffff","text-halo-width":0.8,"text-halo-blur":0}}
   ],
   "name": "L3 OSM Colors (OpenFreeMap Liberty)",
   "metadata": {
