@@ -113,6 +113,22 @@
                     } catch (e) { console.warn('Icon not loaded:', name, e); }
                 }));
             },
+            // Called when the background's layers have been added. Its two main
+            // transport places (the "poi_hub" layers: the central bus station and
+            // Israel Railways) go just below the station labels, above the bus
+            // stops' labels, which then keep clear of them: MapLibre places the
+            // top layers first.
+            onBackground: function (map) {
+                var number = function (id) { return (/^l(\d+)t/.exec(id) || [])[1]; };
+                var order = map.getLayersOrder();
+                var top = order.map(number).filter(Boolean).pop();
+                var before = order.find(function (id) {
+                    return number(id) === top && (/^l\d+t01/.test(id) || id.includes('_obstacle'));
+                });
+                order.forEach(function (id) {
+                    if (before && id.startsWith('ofm:poi_hub')) map.moveLayer(id, before);
+                });
+            },
             // Called with the map as it is made.
             onMap: function (map) {
                 var images = window.Q2VT_CONFIG.iconImages, icons = window.Q2VT_CONFIG.icons;
