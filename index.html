@@ -97,6 +97,45 @@
                     if (typeof style.glyphs === 'string') style.glyphs = renew(style.glyphs);
                 } catch (e) { console.warn('Tiles version not checked:', e); }
             },
+            // The station labels list every line planned there (services_target).
+            // With "Future lines" off, only those in service are shown
+            // (services_active: the lines the map draws then). The export
+            // stores a label in parts: a badge is a picture (field ..._iN, with
+            // the line's name in it), followed by a space.
+            stationLabels: {},
+            activeLinesOnly: function (label) {
+                if (!Array.isArray(label) || label[0] !== 'format') return label;
+                var field = /^(q2vt_rich_\d+_)[it](\d+)$/;
+                var badge = function (prefix, n) { return ['coalesce', ['get', prefix + 'i' + n], '']; };
+                // Is part n the badge of a line not in service?
+                var hidden = function (prefix, n) {
+                    var inService = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9'].map(function (line) {
+                        return ['all', ['in', line, badge(prefix, n)],
+                            ['in', line, ['coalesce', ['get', 'services_active'], '']]];
+                    });
+                    return ['all', ['has', prefix + 'i' + n], ['!', ['any'].concat(inService)]];
+                };
+                return label.map(function (part) {
+                    if (!Array.isArray(part)) return part;
+                    var name = JSON.stringify(part).match(/q2vt_rich_\d+_[it]\d+/);
+                    var found = name && field.exec(name[0]);
+                    if (!found) return part;
+                    var prefix = found[1], n = Number(found[2]);
+                    if (part[0] === 'image') {
+                        return ['image', ['case', hidden(prefix, n), '', part[1]]];
+                    }
+                    // The space after a hidden badge goes too.
+                    return n > 0 ? ['case', hidden(prefix, n - 1), '', part] : part;
+                });
+            },
+            // Called when the "Future lines" switch is set.
+            onFuture: function (map, on) {
+                var labels = window.Q2VT_CONFIG.stationLabels;
+                map.getStyle().layers.forEach(function (l) {
+                    var label = labels[l.id.replace(/_own$/, '')];
+                    if (label) map.setLayoutProperty(l.id, 'text-field', on ? label.on : label.off);
+                });
+            },
             // Called with the exported style before the map draws it. The export
             // keeps a layer's own labels from avoiding its icons (invisible
             // "_obstacle" copies of them, below the labels), so a stop's or
@@ -104,6 +143,7 @@
             // above their own layer's labels here: MapLibre places the top
             // layers first. (The QGIS label distance clears the own icon.)
             onStyle: function (style) {
+                var config = window.Q2VT_CONFIG;
                 var number = function (l) { return (/^l(\d+)t/.exec(l.id) || [])[1]; };
                 var isObstacle = function (l) { return !!(l.metadata && l.metadata['q2vt:obstacle']); };
                 style.layers.filter(isObstacle).forEach(function (icon) {
@@ -115,6 +155,12 @@
                 style.layers.forEach(function (l) {
                     var layout = l.layout || {};
                     if (!layout['text-field']) return;
+                    if (number(l) === top) {
+                        // The stations' line badges, by the "Future lines" switch.
+                        var all = layout['text-field'];
+                        config.stationLabels[l.id] = { on: all, off: config.activeLinesOnly(all) };
+                        layout['text-field'] = config.stationLabels[l.id].off;
+                    }
                     // The numbers in coloured boxes are pictures within the text:
                     // MapLibre smooths them only where the text size follows the
                     // zoom (here to the same size), else they look jagged on
