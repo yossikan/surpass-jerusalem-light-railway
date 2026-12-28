@@ -39,18 +39,13 @@
             // Relative to this page, so the folder works on any web server.
             styleUrl: "style/style.json",
             searchUrl: "style/search.json",
-            // The background shown first (until the visitor picks one): "none"
-            // (the project's background colour), "osm", "bluemarble" or
-            // "openfreemap" (local names; others in the address:
-            // ?mapstyle=liberty, positron, bright, dark, fiord or 3d, and
-            // ?lang=en, ar or he). The default style is "surpass", Surpass blue
-            // (openfreemap/surpass_osm_liberty_style.json); "surpassgray" is
-            // Surpass gray (openfreemap/graybeard_osm_liberty_style.json).
+            // The background: always OpenFreeMap in Surpass blue
+            // (openfreemap/surpass_osm_liberty_style.json), in local names
+            // (?lang=en, ar or he).
             basemap: "openfreemap",
-            // The settings show only Style (Surpass blue, the default, or
-            // Surpass gray), Labels (Hebrew, the default, Arabic or English)
-            // and the "Future lines" switch; the background is always
-            // OpenFreeMap, popups and map-only are off.
+            // The settings show only Labels (Hebrew, the default, Arabic or
+            // English) and the "Future lines" switch; popups and map-only are
+            // off.
             // The "Future lines" switch (off at first): rules by field. Every
             // project layer shows only the features whose field is in the
             // rule's "off" list (switch off) or "on" list (switch on); a rule
@@ -329,7 +324,6 @@
         document.documentElement.classList.add('q2vt-embed', 'q2vt-station');
         config.interactive = false;
         // Not what this visitor last chose on the full map.
-        if (!url.searchParams.has('mapstyle')) url.searchParams.set('mapstyle', 'surpass');
         if (!url.searchParams.has('lang')) url.searchParams.set('lang', 'he');
         window.history.replaceState(null, '', url);
 
